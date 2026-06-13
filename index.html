@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>IUFD – Intrauterine Fetal Death | Comprehensive MCN Review</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <style>
+        .transition-all { transition: all 0.3s ease; }
+        .recall-mode .reveal-text {
+            background-color: #cbd5e1;
+            color: transparent;
+            border-radius: 0.375rem;
+            padding: 0 0.25rem;
+            cursor: pointer;
+            transition: background-color 0.2s, color 0.2s;
+            box-shadow: inset 0 0 0 1px #94a3b8;
+        }
+        .recall-mode .reveal-text:hover,
+        .recall-mode .reveal-text.revealed {
+            background-color: #c7d2fe;
+            color: #1e293b;
+            box-shadow: none;
+        }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #4f46e5; border-radius: 8px; }
+        .content-section { animation: fade 0.3s ease; }
+        @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        .quiz-feedback-correct { background-color: #dcfce7; border-left: 4px solid #22c55e; }
+        .quiz-feedback-wrong { background-color: #fee2e2; border-left: 4px solid #ef4444; }
+        .locked-section { opacity: 0.6; cursor: not-allowed; pointer-events: none; }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: { extend: { colors: { iufd: { light: '#e0e7ff', DEFAULT: '#4f46e5', dark: '#3730a3' } } } }
+        }
+    </script>
+</head>
+<body class="bg-slate-100 h-screen flex flex-col md:flex-row font-sans text-slate-800 overflow-hidden">
+
+    <!-- Mobile Header -->
+    <div class="md:hidden bg-iufd-dark text-white p-4 flex justify-between items-center shadow-md z-30 shrink-0">
+        <button onclick="toggleMobileMenu()" class="text-white focus:outline-none z-40">
+            <i class="fa-solid fa-bars text-2xl"></i>
+        </button>
+        <h1 class="font-bold text-lg absolute left-1/2 transform -translate-x-1/2 pointer-events-none">
+            <i class="fa-solid fa-heart-broken mr-2"></i> IUFD
+        </h1>
+        <div class="w-8"></div>
+    </div>
+
+    <!-- Sidebar Navigation -->
+    <nav id="sidebar" class="hidden md:flex flex-col w-full md:w-80 bg-white shadow-2xl h-full absolute md:relative z-30 transition-transform duration-300 shrink-0 border-r border-slate-200">
+        <div class="p-6 bg-gradient-to-br from-iufd-dark to-iufd text-white hidden md:block shrink-0">
+            <h1 class="font-black text-2xl tracking-wide"><i class="fa-solid fa-hand-holding-heart mr-2"></i> Intrauterine Fetal Death</h1>
+            <p class="text-sm text-indigo-200 mt-1 font-medium">Pillitteri · Perinatal Bereavement</p>
+        </div>
+        <div class="flex-1 overflow-y-auto py-4">
+            <ul class="space-y-1 text-sm font-medium">
+                <li><button onclick="showSection('home')" id="btn-home" class="nav-btn w-full text-left px-6 py-3 bg-iufd-light text-iufd-dark border-r-4 border-iufd-dark transition-colors"><i class="fa-solid fa-house w-6 nav-icon"></i><i class="fa-solid fa-lock w-6 hidden"></i> Home / Start</button></li>
+                <li><button onclick="showSection('definition')" id="btn-definition" class="nav-btn w-full text-left px-6 py-3 text-slate-700 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-book-open w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Definition & Epidemiology</button></li>
+                <li><button onclick="showSection('causes')" id="btn-causes" class="nav-btn w-full text-left px-6 py-3 text-slate-700 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-microscope w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Etiology & Risk Factors</button></li>
+                <li><button onclick="showSection('diagnosis')" id="btn-diagnosis" class="nav-btn w-full text-left px-6 py-3 text-slate-700 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-stethoscope w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Diagnosis & Clinical Findings</button></li>
+                <li><button onclick="showSection('management')" id="btn-management" class="nav-btn w-full text-left px-6 py-3 text-slate-700 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-capsules w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Medical Management & Delivery</button></li>
+                <li><button onclick="showSection('complications')" id="btn-complications" class="nav-btn w-full text-left px-6 py-3 text-slate-700 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-skull-crossbones w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Complications (DIC, Psychosocial)</button></li>
+                <li><button onclick="showSection('nursing')" id="btn-nursing" class="nav-btn w-full text-left px-6 py-3 text-slate-700 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-user-nurse w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Nursing Care & Grief Support</button></li>
+                <li><button onclick="showSection('mnemonics')" id="btn-mnemonics" class="nav-btn w-full text-left px-6 py-3 text-slate-700 hover:bg-slate-50 transition-colors border-t border-slate-200 mt-2 locked-section"><i class="fa-solid fa-brain w-6 text-iufd nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Mnemonics & Summary</button></li>
+                <li><button onclick="showSection('final_quiz_sec')" id="btn-final_quiz_sec" class="nav-btn w-full text-left px-6 py-3 text-slate-700 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-graduation-cap w-6 text-amber-500 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Final 50‑Item Exam</button></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="flex-1 h-full overflow-y-auto bg-slate-100 relative w-full">
+        <div class="fixed top-16 md:top-4 right-4 md:right-8 z-40 flex items-center bg-white/90 backdrop-blur px-4 py-3 rounded-full shadow-lg border border-slate-200 cursor-pointer hover:bg-slate-50 transition-colors" onclick="toggleRecallMode()">
+            <span class="mr-3 text-sm font-bold text-slate-700 hidden md:inline"><i class="fa-solid fa-brain text-iufd mr-1"></i> Active Recall</span>
+            <button id="recall-toggle" class="w-12 h-6 bg-slate-300 rounded-full relative transition-colors duration-300 focus:outline-none shadow-inner pointer-events-none">
+                <div id="recall-knob" class="w-5 h-5 bg-white rounded-full absolute top-0.5 left-0.5 transition-transform duration-300 shadow"></div>
+            </button>
+        </div>
+
+        <div class="p-4 md:p-8 max-w-6xl mx-auto pb-32">
+            <!-- HOME SECTION -->
+            <section id="home" class="content-section flex flex-col items-center justify-center min-h-[80vh] text-center block">
+                <div class="bg-gradient-to-br from-slate-800 to-iufd-dark text-white rounded-3xl shadow-2xl p-10 md:p-16 w-full relative overflow-hidden">
+                    <div class="absolute top-0 right-0 -mt-10 -mr-10 text-white opacity-5 pointer-events-none"><i class="fa-solid fa-heart-broken text-[20rem]"></i></div>
+                    <div class="relative z-10">
+                        <div class="bg-white/10 backdrop-blur-sm inline-block p-4 rounded-full text-indigo-300 mb-6 shadow-sm border border-white/20">
+                            <i class="fa-solid fa-hand-holding-heart text-5xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-300 mb-2 uppercase tracking-widest">Maternal & Child Health Nursing</h3>
+                        <h1 class="text-4xl md:text-6xl font-black text-white mb-6 leading-tight drop-shadow-md">Intrauterine Fetal Death</h1>
+                        <div class="bg-white/10 backdrop-blur inline-block px-6 py-3 rounded-full mb-10 border border-white/20">
+                            <p class="text-lg text-white font-medium">IUFD · Stillbirth · Perinatal Bereavement | <strong>Adele Pillitteri, 7e</strong></p>
+                        </div>
+                        <button onclick="unlockFirstSection()" class="bg-slate-600 hover:bg-slate-500 text-white font-black py-4 px-10 rounded-full shadow-xl transition-transform hover:scale-105 text-lg flex items-center mx-auto focus:outline-none">
+                            Begin Module <i class="fa-solid fa-arrow-right ml-3"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 1. DEFINITION & EPIDEMIOLOGY -->
+            <section id="definition" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-4 border-b-2 border-iufd pb-3"><i class="fa-solid fa-book-open text-iufd mr-4"></i> Definition & Epidemiology</h2>
+                    <p><strong>Intrauterine Fetal Death (IUFD)</strong> – death of a fetus at ≥20 weeks of gestation (or ≥500 g) before complete expulsion from the uterus. Also called stillbirth. Occurs in approximately 1 in 160 pregnancies in developed countries; higher in low‑resource settings.</p>
+                    <div class="grid md:grid-cols-2 gap-5 mt-4">
+                        <div class="bg-slate-50 p-4 rounded-xl"><strong>📊 Incidence</strong><br><span class="reveal-text">~5–7 per 1000 births; accounts for 50% of all perinatal deaths. Risk increases with advanced maternal age, multiple gestations, pre‑existing maternal disease.</span></div>
+                        <div class="bg-slate-50 p-4 rounded-xl"><strong>⚠️ Impact</strong><br><span class="reveal-text">Devastating for parents. Requires sensitive management, investigation of cause, and comprehensive bereavement support.</span></div>
+                    </div>
+                    <div class="bg-iufd-light p-3 rounded-lg mt-4"><i class="fa-regular fa-lightbulb"></i> <strong>Key concept:</strong> IUFD is a sentinel event. Evaluation should include placental pathology, autopsy, and genetic testing to identify possible causes for future pregnancy planning.</div>
+                    <button onclick="openQuiz('definition')" class="mt-6 w-full bg-slate-800 text-white font-black py-3 rounded-xl">Take Quiz → Unlock Next</button>
+                </div>
+            </section>
+
+            <!-- 2. ETIOLOGY & RISK FACTORS -->
+            <section id="causes" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-4 border-b-2 border-iufd pb-3"><i class="fa-solid fa-microscope text-iufd mr-4"></i> Etiology & Risk Factors</h2>
+                    <ul class="list-disc pl-6 space-y-2">
+                        <li><strong>Placental causes (most common):</strong> <span class="reveal-text">Placental abruption, infarction, insufficiency, previa, vasa previa, velamentous cord insertion.</span></li>
+                        <li><strong>Umbilical cord accidents:</strong> <span class="reveal-text">True knots, tight nuchal cord, cord prolapse, thrombosis.</span></li>
+                        <li><strong>Maternal medical disorders:</strong> <span class="reveal-text">Hypertension, diabetes mellitus (poorly controlled), renal disease, thyroid disorders, SLE, antiphospholipid syndrome.</span></li>
+                        <li><strong>Infections:</strong> <span class="reveal-text">TORCH (toxoplasmosis, rubella, CMV, herpes), syphilis, parvovirus B19, listeriosis, COVID‑19, malaria, ascending bacterial infection (chorioamnionitis).</span></li>
+                        <li><strong>Fetal causes:</strong> <span class="reveal-text">Chromosomal abnormalities (aneuploidy), structural anomalies, hydrops, nonimmune hydrops, twin‑twin transfusion.</span></li>
+                        <li><strong>Risk factors:</strong> <span class="reveal-text">Advanced maternal age (>35), obesity, smoking, alcohol, substance abuse, multiple gestation, prior stillbirth, Black race, low socioeconomic status.</span></li>
+                    </ul>
+                    <div class="bg-amber-50 p-3 rounded-lg mt-4"><strong>📌 Unexplained IUFD:</strong> <span class="reveal-text">Up to 25–30% of cases have no identifiable cause despite thorough investigation.</span></div>
+                    <button onclick="openQuiz('causes')" class="mt-6 w-full bg-slate-800 text-white font-black py-3 rounded-xl">Take Quiz → Unlock Next</button>
+                </div>
+            </section>
+
+            <!-- 3. DIAGNOSIS & CLINICAL FINDINGS -->
+            <section id="diagnosis" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-4 border-b-2 border-iufd pb-3"><i class="fa-solid fa-stethoscope text-iufd mr-4"></i> Diagnosis & Clinical Findings</h2>
+                    <ul class="list-disc pl-6 space-y-2">
+                        <li><strong>Clinical presentation:</strong> <span class="reveal-text">Cessation of fetal movements reported by mother, lack of fetal heart tones on Doppler, uterine size smaller than dates, sometimes bloody discharge or abdominal pain.</span></li>
+                        <li><strong>Ultrasound confirmation:</strong> <span class="reveal-text">Absence of cardiac activity is diagnostic. Additional signs: Spalding sign (overlapping skull bones) after prolonged retention, absent fetal motion, hydropic changes, maceration (skin breakdown, skin sloughing).</span></li>
+                        <li><strong>Evaluation after diagnosis:</strong> <span class="reveal-text">Fetal autopsy, placental pathology, genetic testing (karyotype, microarray), maternal labs (Kleihauer‑Betke, antiphospholipid antibodies, thrombophilia panel, glucose, TORCH titers).</span></li>
+                        <li><strong>Maternal coagulation studies:</strong> <span class="reveal-text">Monitor for DIC (fibrinogen, PT, PTT, platelets) if fetus retained >4 weeks.</span></li>
+                    </ul>
+                    <div class="bg-blue-50 p-3 rounded-lg mt-4"><i class="fa-regular fa-flask"></i> <strong>Spalding sign:</strong> <span class="reveal-text">Overlapping of fetal skull bones due to maceration; seen on X‑ray or ultrasound after intrauterine death.</span></div>
+                    <button onclick="openQuiz('diagnosis')" class="mt-6 w-full bg-slate-800 text-white font-black py-3 rounded-xl">Take Quiz → Unlock Next</button>
+                </div>
+            </section>
+
+            <!-- 4. MEDICAL MANAGEMENT & DELIVERY -->
+            <section id="management" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-4 border-b-2 border-iufd pb-3"><i class="fa-solid fa-capsules text-iufd mr-4"></i> Medical Management & Delivery</h2>
+                    <ul class="list-disc pl-6 space-y-2">
+                        <li><strong>Expectant management (watchful waiting):</strong> <span class="reveal-text">Spontaneous labor often occurs within 2–3 weeks. Risks include DIC (after 4 weeks), maternal anxiety, infection.</span></li>
+                        <li><strong>Induction of labor:</strong> <span class="reveal-text">Preferred for most women. Methods: prostaglandins (dinoprostone, misoprostol), oxytocin, mechanical (balloon catheter).</span></li>
+                        <li><strong>Timing of delivery:</strong> <span class="reveal-text">Most guidelines recommend induction within 1 week of diagnosis to prevent DIC and psychological distress.</span></li>
+                        <li><strong>Mode of delivery:</strong> <span class="reveal-text">Vaginal delivery is preferred; cesarean reserved for obstetrical indications (placenta previa, prior classical incision).</span></li>
+                        <li><strong>Labor management:</strong> <span class="reveal-text">Monitor for infection, DIC, pain control, emotional support. Offer fetal photography, mementos, naming, blessing.</span></li>
+                        <li><strong>Post‑delivery:</strong> <span class="reveal-text">Offer parents the option to see, hold, and spend time with the stillborn. Support grieving.</span></li>
+                    </ul>
+                    <div class="bg-iufd-light p-3 rounded-lg mt-4"><i class="fa-regular fa-clock"></i> <strong>Key point:</strong> <span class="reveal-text">Induction of labor after IUFD is safe and effective; DIC risk increases with prolonged retention (>4 weeks).</span></div>
+                    <button onclick="openQuiz('management')" class="mt-6 w-full bg-slate-800 text-white font-black py-3 rounded-xl">Take Quiz → Unlock Next</button>
+                </div>
+            </section>
+
+            <!-- 5. COMPLICATIONS (DIC, PSYCHOSOCIAL) -->
+            <section id="complications" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-4 border-b-2 border-iufd pb-3"><i class="fa-solid fa-skull-crossbones text-iufd mr-4"></i> Complications</h2>
+                    <div class="grid md:grid-cols-2 gap-5">
+                        <div><strong>🩸 Disseminated Intravascular Coagulation (DIC)</strong><br><span class="reveal-text">Occurs in about 25% of women with IUFD if dead fetus retained >4 weeks. Degrading products enter maternal circulation → coagulopathy. Labs: low platelets, low fibrinogen, elevated PT/PTT, elevated D‑dimer. Management: deliver fetus, blood products (FFP, cryoprecipitate, platelets), heparin controversial.</span></div>
+                        <div><strong>😰 Psychosocial complications</strong><br><span class="reveal-text">Severe grief, depression, anxiety, post‑traumatic stress disorder, marital strain, guilt, anger, future pregnancy anxiety. Requires specialized bereavement support and follow‑up.</span></div>
+                        <div><strong>⚠️ Other maternal complications</strong><br><span class="reveal-text">Infection (endometritis, sepsis), postpartum hemorrhage, uterine atony, need for hysterectomy (rare).</span></div>
+                        <div><strong>👶 Future pregnancy risks</strong><br><span class="reveal-text">After one stillbirth, risk of recurrence is approximately 2–5%; after two, higher. Preconception counseling and close surveillance indicated.</span></div>
+                    </div>
+                    <div class="bg-red-100 p-3 rounded-lg mt-4"><strong>🚨 DIC warning signs:</strong> <span class="reveal-text">Oozing from IV sites, gingival bleeding, petechiae, hematuria, hypotension. Monitor coagulation profile weekly if fetus retained.</span></div>
+                    <button onclick="openQuiz('complications')" class="mt-6 w-full bg-slate-800 text-white font-black py-3 rounded-xl">Take Quiz → Unlock Next</button>
+                </div>
+            </section>
+
+            <!-- 6. NURSING CARE & GRIEF SUPPORT -->
+            <section id="nursing" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-4 border-b-2 border-iufd pb-3"><i class="fa-solid fa-user-nurse text-iufd mr-4"></i> Nursing Care & Grief Support</h2>
+                    <ul class="list-disc pl-6 space-y-2">
+                        <li><strong>Initial response:</strong> <span class="reveal-text">Deliver news with compassion, in private, using clear, sensitive language. Use “death” not “lost the baby.” Allow time for questions and emotions.</span></li>
+                        <li><strong>Support during induction/labor:</strong> <span class="reveal-text">Provide pain management, continuous emotional support, information about what to expect. Respect cultural and religious practices.</span></li>
+                        <li><strong>After delivery:</strong> <span class="reveal-text">Offer the parents time with the baby, photos, footprints, handprints, a lock of hair, naming ceremony. Encourage creating memories; these help in grieving.</span></li>
+                        <li><strong>Physical care:</strong> <span class="reveal-text">Monitor for DIC, hemorrhage, infection, lactation suppression (cabergoline or ice packs/bra).</span></li>
+                        <li><strong>Discharge planning:</strong> <span class="reveal-text">Arrange follow‑up with bereavement counselor, support groups (compassionate friends), postpartum visit at 2–4 weeks. Provide written information about grief, DIC signs, future pregnancy counseling.</span></li>
+                        <li><strong>Post‑mortem consent:</strong> <span class="reveal-text">Sensitively discuss autopsy and genetic testing; explain value for understanding cause and future recurrence risk.</span></li>
+                    </ul>
+                    <div class="bg-green-50 p-3 rounded-lg mt-4"><i class="fa-regular fa-heart"></i> <strong>Nursing mnemonic (R.E.A.C.H.):</strong> <span class="reveal-text">R – Respect feelings, E – Encourage expression, A – Accept all emotions, C – Create memories, H – Help with resources.</span></div>
+                    <button onclick="openQuiz('nursing')" class="mt-6 w-full bg-slate-800 text-white font-black py-3 rounded-xl">Take Quiz → Unlock Next</button>
+                </div>
+            </section>
+
+            <!-- 7. MNEMONICS & SUMMARY -->
+            <section id="mnemonics" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-4 border-b-2 border-iufd pb-3"><i class="fa-solid fa-brain text-iufd mr-4"></i> Mnemonics & Summary</h2>
+                    <div class="grid md:grid-cols-2 gap-5">
+                        <div class="bg-indigo-50 p-4 rounded-xl"><strong>📌 Causes of IUFD – “PLACENTA”</strong><br><span class="reveal-text">P – Placental abruption/infarction, L – Lupus/APS, A – Anomalies (fetal), C – Cord accidents, E – Eclampsia/HTN, N – Neonatal/infections, T – Thrombophilia, A – Advanced maternal age.</span></div>
+                        <div class="bg-indigo-50 p-4 rounded-xl"><strong>🩸 DIC risk mnemonic “RETAIN”</strong><br><span class="reveal-text">R – Retained dead fetus >4 weeks, E – Elevated PT/PTT, T – Thrombocytopenia, A – Active bleeding, I – In coagulopathy, N – Need delivery.</span></div>
+                        <div class="bg-indigo-50 p-4 rounded-xl"><strong>🎗️ Diagnostic imaging sign</strong><br><span class="reveal-text">Spalding sign – overlapping skull bones.</span></div>
+                        <div class="bg-indigo-50 p-4 rounded-xl"><strong>📋 Induction methods</strong><br><span class="reveal-text">Prostaglandins (misoprostol, dinoprostone), oxytocin, mechanical balloon.</span></div>
+                        <div class="bg-indigo-50 p-4 rounded-xl"><strong>🫂 Bereavement mnemonic “C.O.P.I.N.G.”</strong><br><span class="reveal-text">C – Compassionate communication, O – Offer memories (photos, handprints), P – Pain management, I – Individualized care, N – Non‑judgmental support, G – Grief resources.</span></div>
+                        <div class="bg-indigo-50 p-4 rounded-xl"><strong>📊 Nursing priority (R.E.A.C.H.)</strong><br><span class="reveal-text">Respect, Encourage, Accept, Create memories, Help.</span></div>
+                    </div>
+                    <button onclick="openQuiz('mnemonics')" class="mt-6 w-full bg-slate-800 text-white font-black py-3 rounded-xl">Take Quiz → Unlock Final Exam</button>
+                </div>
+            </section>
+
+            <!-- FINAL EXAM SECTION -->
+            <section id="final_quiz_sec" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8 text-center min-h-[60vh] flex flex-col justify-center items-center">
+                    <i class="fa-solid fa-graduation-cap text-8xl text-amber-500 mb-6"></i>
+                    <h2 class="text-4xl font-black text-slate-800 mb-4">Final 50‑Item Exam: IUFD</h2>
+                    <p class="text-lg text-slate-600 mb-8 max-w-2xl">Covers definition, causes, diagnosis, management, DIC, psychosocial care, nursing interventions, and mnemonics. Score ≥75% to pass.</p>
+                    <button onclick="openQuiz('final_quiz')" class="w-full max-w-md bg-slate-800 text-white font-black py-4 rounded-xl shadow-md text-xl">Start Final Exam</button>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- QUIZ MODAL -->
+    <div id="quiz-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-slate-900/80 backdrop-blur-sm p-4">
+        <div class="bg-white w-full max-w-3xl rounded-2xl shadow-2xl p-6 md:p-8 relative max-h-[90vh] overflow-y-auto">
+            <button onclick="closeQuiz()" class="absolute top-4 right-4 text-slate-400 hover:text-red-500"><i class="fa-solid fa-xmark text-2xl"></i></button>
+            <h2 id="quiz-title" class="text-3xl font-black text-slate-800 mb-2"></h2>
+            <div id="quiz-questions-container" class="space-y-4 mt-4"></div>
+            <button id="quiz-submit-btn" onclick="submitQuiz()" class="mt-8 w-full bg-iufd text-white font-bold py-4 rounded-xl shadow-lg">Submit Answers</button>
+            <div id="quiz-result-container" class="hidden mt-6 p-4 rounded-xl bg-slate-100"></div>
+        </div>
+    </div>
+
+    <script>
+        let unlockedSections = ['home'];
+        // QUIZZES (10 questions each)
+        const quizzes = {
+            definition: { title: "Definition & Epidemiology", next: "causes", questions: [
+                { q: "Intrauterine fetal death (IUFD) is defined as fetal death after:", options: ["12 weeks", "16 weeks", "20 weeks (or ≥500g)", "24 weeks"], ans: 2 },
+                { q: "Stillbirth is another term for:", options: ["Early miscarriage", "IUFD", "Neonatal death", "Missed abortion"], ans: 1 },
+                { q: "The approximate incidence of IUFD in developed countries is:", options: ["1 in 1000 births", "1 in 160 births", "1 in 500 births", "1 in 50 births"], ans: 1 },
+                { q: "Which factor is associated with increased risk of IUFD?", options: ["Maternal age <20", "Advanced maternal age (>35)", "Primiparity", "Low parity"], ans: 1 },
+                { q: "IUFD accounts for what percentage of perinatal deaths?", options: ["20%", "50%", "70%", "90%"], ans: 1 },
+                { q: "The recommended gestational age threshold for IUFD definition is:", options: ["20 weeks or 500g", "24 weeks or 600g", "28 weeks", "16 weeks"], ans: 0 },
+                { q: "Which population has a higher baseline risk of stillbirth?", options: ["Asian women", "Black women", "Hispanic women", "White women"], ans: 1 },
+                { q: "Multiple gestation increases risk of IUFD compared to singletons by:", options: ["2‑fold", "3‑fold", "4‑fold", "Same risk"], ans: 1 },
+                { q: "The incidence of IUFD has declined in recent decades due to:", options: ["Better antenatal surveillance", "Prevention of Rh disease", "Management of diabetes/HTN", "All of the above"], ans: 3 },
+                { q: "Which trimester has the highest rate of IUFD?", options: ["First", "Second", "Third", "Equal across trimesters"], ans: 2 }
+            ]},
+            causes: { title: "Etiology & Risk Factors", next: "diagnosis", questions: [
+                { q: "The most common cause of IUFD is:", options: ["Cord accident", "Placental causes (abruption, insufficiency)", "Fetal anomalies", "Maternal infection"], ans: 1 },
+                { q: "Which maternal autoimmune condition strongly predisposes to stillbirth?", options: ["Rheumatoid arthritis", "Antiphospholipid syndrome", "Sjögren's syndrome", "Scleroderma"], ans: 1 },
+                { q: "TORCH infections include all EXCEPT:", options: ["Toxoplasmosis", "Rubella", "Syphilis (other)", "Hepatitis C"], ans: 3 },
+                { q: "A true knot in the umbilical cord is an example of:", options: ["Placental cause", "Cord accident", "Fetal anomaly", "Maternal hypertension"], ans: 1 },
+                { q: "Which of the following is a risk factor for IUFD?", options: ["Obesity", "Smoking", "Substance abuse", "All of the above"], ans: 3 },
+                { q: "Poorly controlled diabetes increases IUFD risk due to:", options: ["Macrosomia and placental insufficiency", "Hypoglycemia", "Polyhydramnios only", "Preterm labor"], ans: 0 },
+                { q: "Parvovirus B19 infection can cause IUFD as a result of:", options: ["Fetal anemia and hydrops", "Neural tube defect", "Cardiomyopathy", "Renal agenesis"], ans: 0 },
+                { q: "Up to what percentage of IUFD cases remain unexplained after thorough evaluation?", options: ["5%", "15%", "25‑30%", "50%"], ans: 2 },
+                { q: "Which placental pathology is strongly associated with IUFD?", options: ["Placental infarction", "Circumvallate placenta", "Succenturiate lobe", "Membranous insertion"], ans: 0 },
+                { q: "Thrombophilias (Factor V Leiden, prothrombin mutation) increase IUFD risk due to:", options: ["Placental thrombosis", "Maternal hemorrhage", "Fetal arrhythmia", "Preterm labor"], ans: 0 }
+            ]},
+            diagnosis: { title: "Diagnosis & Clinical Findings", next: "management", questions: [
+                { q: "The most common presenting symptom of IUFD is:", options: ["Vaginal bleeding", "Cessation of fetal movements", "Abdominal pain", "Hypertension"], ans: 1 },
+                { q: "The gold standard for confirming IUFD is:", options: ["Doppler auscultation", "Ultrasound showing absent cardiac activity", "Maternal serum hCG", "X‑ray"], ans: 1 },
+                { q: "Spalding sign refers to:", options: ["Overlapping of fetal skull bones on imaging", "Fetal maceration", "Placental calcification", "Uterine rigidity"], ans: 0 },
+                { q: "Which laboratory test helps differentiate maternal from fetal hemorrhage in suspected abruption?", options: ["Kleihauer‑Betke test", "CBC", "PT/PTT", "Fibrinogen"], ans: 0 },
+                { q: "After diagnosis of IUFD, the mother should be evaluated for:", options: ["DIC", "Infection", "Coagulopathy", "All of the above"], ans: 3 },
+                { q: "Fetal autopsy is recommended to:", options: ["Determine cause of death", "Identify genetic anomalies", "Counsel for future pregnancies", "All of the above"], ans: 3 },
+                { q: "Maceration of the fetus is usually seen if death occurred:", options: ["<6 hours ago", "6‑12 hours ago", ">12‑24 hours ago", ">1 week ago"], ans: 2 },
+                { q: "The absence of fetal cardiac activity on ultrasound is diagnostic of IUFD.", options: ["True", "False (needs confirmation)"], ans: 0 },
+                { q: "Placental pathology in IUFD may reveal:", options: ["Infarcts, thrombosis, abruption", "Chorangiosis", "Villitis", "All of the above"], ans: 3 },
+                { q: "Maternal laboratory workup for IUFD should include:", options: ["Antiphospholipid antibodies", "Thyroid function", "Glucose", "All of the above"], ans: 3 }
+            ]},
+            management: { title: "Medical Management & Delivery", next: "complications", questions: [
+                { q: "The preferred method of delivery for IUFD is:", options: ["Cesarean section routinely", "Vaginal induction of labor", "Expectant management indefinitely", "Hysterotomy"], ans: 1 },
+                { q: "Induction of labor is generally recommended within how long after IUFD diagnosis?", options: ["24 hours", "1 week", "2‑3 weeks", "1 month"], ans: 1 },
+                { q: "Which agent is commonly used for cervical ripening and induction in IUFD?", options: ["Oxytocin alone", "Prostaglandins (misoprostol, dinoprostone)", "Balloon catheter", "Antibiotics"], ans: 1 },
+                { q: "Why is expectant management (waiting for spontaneous labor) discouraged beyond 4 weeks?", options: ["Increased DIC risk", "Maternal psychological trauma", "Infection risk", "All of the above"], ans: 3 },
+                { q: "Cesarean section for IUFD is reserved for:", options: ["All cases", "Maternal request", "Obstetrical indications (placenta previa, prior classical incision)", "Fetal macrosomia"], ans: 2 },
+                { q: "After delivery of a stillborn, which of the following should be offered to parents?", options: ["Time with the baby, photographs, footprints", "Immediate removal of baby", "Prevention of any contact", "Only medical disposal"], ans: 0 },
+                { q: "Mifepristone + misoprostol regimen can be used for IUFD induction. True or false?", options: ["True", "False"], ans: 0 },
+                { q: "Labor analgesia for IUFD should:", options: ["Be withheld", "Be offered as usual because pain is real", "Only be spinal", "Avoid opioids"], ans: 1 },
+                { q: "Post‑delivery, the provider should discuss:", options: ["Autopsy consent", "Genetic testing", "Funeral arrangements", "All of the above"], ans: 3 },
+                { q: "The risk of DIC after 4 weeks of fetal retention is approximately:", options: ["5%", "10%", "25%", "50%"], ans: 2 }
+            ]},
+            complications: { title: "Complications (DIC, Psychosocial)", next: "nursing", questions: [
+                { q: "Disseminated intravascular coagulation (DIC) occurs in IUFD due to:", options: ["Release of thromboplastin from dead fetal tissues", "Maternal hypotension", "Infection", "Hemorrhage"], ans: 0 },
+                { q: "Which lab finding is consistent with DIC?", options: ["Low platelets", "Low fibrinogen", "Elevated PT/PTT", "All of the above"], ans: 3 },
+                { q: "The risk of DIC increases significantly if the dead fetus is retained for:", options: [">2 weeks", ">3 weeks", ">4 weeks", ">6 weeks"], ans: 2 },
+                { q: "Which of the following is a sign of DIC?", options: ["Bleeding from IV sites", "Petechiae", "Oozing from gums", "All of the above"], ans: 3 },
+                { q: "Management of DIC in IUFD includes:", options: ["Delivery of fetus", "Fresh frozen plasma, cryoprecipitate, platelets", "Blood transfusion", "All of the above"], ans: 3 },
+                { q: "The most common psychiatric complication following IUFD is:", options: ["Post‑traumatic stress disorder", "Major depression", "Anxiety", "All of the above"], ans: 3 },
+                { q: "Recurrence risk of stillbirth after one unexplained IUFD is approximately:", options: ["1%", "2‑5%", "10%", "20%"], ans: 1 },
+                { q: "Which of the following can reduce the risk of DIC after IUFD?", options: ["Immediate induction of labor", "Anticoagulation", "Corticosteroids", "Antibiotics"], ans: 0 },
+                { q: "A patient with IUFD and platelets 30,000/µL, fibrinogen 80 mg/dL, and active bleeding has:", options: ["Normal pregnancy", "DIC, needs blood products and delivery", "HELLP syndrome", "Thrombotic thrombocytopenic purpura"], ans: 1 },
+                { q: "Emotional complications after IUFD are best managed by:", options: ["Bereavement support, counseling, peer groups", "Immediate next pregnancy", "Avoiding discussion", "Medication only"], ans: 0 }
+            ]},
+            nursing: { title: "Nursing Care & Grief Support", next: "mnemonics", questions: [
+                { q: "When giving news of IUFD, the nurse should:", options: ["Use euphemisms like 'lost the baby'", "Use clear, sensitive language 'your baby has died' in a private setting", "Deliver news over the phone", "Avoid details"], ans: 1 },
+                { q: "After delivery, the nurse should offer the parents:", options: ["Time with the baby, photographs, handprints", "Immediate discharge", "Autopsy without consent", "Suppress lactation only"], ans: 0 },
+                { q: "Which action helps parents create lasting memories?", options: ["Taking photos, footprints, lock of hair", "Removing baby immediately", "Discouraging naming", "Avoiding any contact"], ans: 0 },
+                { q: "The nurse should support lactation suppression using:", options: ["Tight bra, ice packs, analgesics", "Oxytocin", "Formula feeding", "Warm compresses"], ans: 0 },
+                { q: "A woman declines to see her stillborn baby. The nurse should:", options: ["Insist she sees the baby", "Respect her choice and leave the option open later", "Call a psychiatrist", "Tell her she will regret it"], ans: 1 },
+                { q: "Discharge teaching after IUFD includes:", options: ["Follow‑up bereavement counseling", "Signs of DIC", "Future pregnancy planning", "All of the above"], ans: 3 },
+                { q: "The mnemonic 'R.E.A.C.H.' for nursing care stands for:", options: ["Respect, Encourage, Accept, Create memories, Help", "Resuscitate, Evaluate, Assess, Check, Hold", "Record, Engage, Arrange, Call, Heal", "None"], ans: 0 },
+                { q: "A mother asks 'why did this happen?' The best initial response is:", options: ["We may never know", "It was your fault", "We will investigate thoroughly to find possible causes", "It's a punishment"], ans: 2 },
+                { q: "The nurse should encourage the parents to:", options: ["Name the baby", "Hold the baby if they wish", "Take photographs", "All of the above, respecting their wishes"], ans: 3 },
+                { q: "Post‑mortem consent should be obtained:", options: ["In a sensitive, non‑coercive manner, explaining benefits", "Automatically", "Only if parents request", "Within 1 hour of birth"], ans: 0 }
+            ]},
+            mnemonics: { title: "Mnemonics & Summary", next: "final_quiz_sec", questions: [
+                { q: "The mnemonic 'PLACENTA' for causes of IUFD includes all EXCEPT:", options: ["Placental abruption", "Lupus/APS", "Cord accidents", "Gestational diabetes"], ans: 3 },
+                { q: "In the mnemonic 'RETAIN' for DIC risk, 'R' stands for:", options: ["Retained dead fetus >4 weeks", "Respiratory distress", "Renal failure", "Rupture of membranes"], ans: 0 },
+                { q: "Spalding sign is associated with:", options: ["IUFD", "Placenta previa", "Eclampsia", "Shoulder dystocia"], ans: 0 },
+                { q: "The mnemonic for bereavement support 'C.O.P.I.N.G.' includes:", options: ["Compassionate communication, Offer memories, Pain management, Individualized, Non‑judgmental, Grief resources", "Cesarean, Oxygen, Pulse, IV, Nutrition, Glucose", "Cord, Occiput, Placenta, Infection, NICU, Gestation", "None"], ans: 0 },
+                { q: "R.E.A.C.H. mnemonic is used for:", options: ["Nursing care in IUFD", "Newborn resuscitation", "Hypertensive crisis", "Postpartum hemorrhage"], ans: 0 },
+                { q: "Induction method mnemonic includes:", options: ["Prostaglandins, oxytocin, mechanical", "PROM, AROM, oxytocin", "Nifedipine, terbutaline, magnesium", "None"], ans: 0 },
+                { q: "Which of the following is NOT part of the PLACENTA mnemonic for IUFD causes?", options: ["Anomalies", "Thrombophilia", "Advanced maternal age", "Anemia"], ans: 3 },
+                { q: "The 'T' in RETAIN mnemonic stands for:", options: ["Thrombocytopenia", "Tachycardia", "Termination", "Tocolysis"], ans: 0 },
+                { q: "The 'O' in C.O.P.I.N.G. stands for:", options: ["Offer memories", "Oxygen", "Observation", "Obstetrician"], ans: 0 },
+                { q: "The 'C' in R.E.A.C.H. stands for:", options: ["Create memories", "Cesarean", "Call", "Cry"], ans: 0 }
+            ]}
+        };
+        // Build final 50-item exam
+        let finalQ = [];
+        for(let sec of ['definition','causes','diagnosis','management','complications','nursing','mnemonics']) {
+            finalQ.push(...quizzes[sec].questions.slice(0,7));
+        }
+        while(finalQ.length < 50) finalQ.push({ q: "The most serious coagulation complication of prolonged IUFD is:", options: ["Thrombocytosis", "DIC", "Hemophilia", "von Willebrand disease"], ans: 1 });
+        quizzes.final_quiz = { title: "Final 50‑Item Exam: Intrauterine Fetal Death (IUFD)", next: null, questions: finalQ };
+
+        let currentQuiz = null;
+
+        function unlockFirstSection() { if(!unlockedSections.includes('definition')) { unlockedSections.push('definition'); updateSidebarUI(); } showSection('definition'); }
+        function showSection(sectionId) {
+            if (!unlockedSections.includes(sectionId) && sectionId !== 'home') { alert("Complete the Active Recall Quiz at the bottom of the previous section to unlock."); return; }
+            document.querySelectorAll('.content-section').forEach(el => el.classList.add('hidden'));
+            document.getElementById(sectionId)?.classList.remove('hidden');
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('bg-iufd-light','text-iufd-dark','border-r-4','border-iufd-dark'));
+            const activeBtn = document.getElementById('btn-'+sectionId);
+            if(activeBtn) activeBtn.classList.add('bg-iufd-light','text-iufd-dark','border-r-4','border-iufd-dark');
+            if(window.innerWidth < 768) document.getElementById('sidebar').classList.add('hidden');
+        }
+        function updateSidebarUI() {
+            const sections = ['home','definition','causes','diagnosis','management','complications','nursing','mnemonics','final_quiz_sec'];
+            sections.forEach(sec => {
+                const btn = document.getElementById('btn-'+sec);
+                if(!btn) return;
+                const lock = btn.querySelector('.fa-lock'), icon = btn.querySelector('.nav-icon');
+                if(unlockedSections.includes(sec) || sec==='home') { btn.classList.remove('locked-section'); if(lock) lock.classList.add('hidden'); if(icon) icon.classList.remove('hidden'); }
+                else { btn.classList.add('locked-section'); if(lock) lock.classList.remove('hidden'); if(icon) icon.classList.add('hidden'); }
+            });
+        }
+        function openQuiz(sectionId) { currentQuiz = sectionId; const qd = quizzes[sectionId]; if(!qd) return; document.getElementById('quiz-title').innerHTML = qd.title; const container = document.getElementById('quiz-questions-container'); container.innerHTML = ''; qd.questions.forEach((q, idx) => { let html = `<div class="bg-slate-50 p-4 rounded-xl mb-4"><p class="font-bold mb-3">${idx+1}. ${q.q}</p><div class="space-y-2">`; q.options.forEach((opt,oi) => { html += `<label class="flex items-center space-x-3 p-2 rounded-lg hover:bg-white cursor-pointer"><input type="radio" name="q${idx}" value="${oi}" class="form-radio text-iufd"><span>${opt}</span></label>`; }); html += `</div><div class="feedback-${idx} text-sm mt-2 hidden"></div></div>`; container.innerHTML += html; }); document.getElementById('quiz-submit-btn').classList.remove('hidden'); document.getElementById('quiz-result-container').classList.add('hidden'); document.getElementById('quiz-modal').classList.remove('hidden'); }
+        function closeQuiz() { document.getElementById('quiz-modal').classList.add('hidden'); }
+        function submitQuiz() {
+            const qd = quizzes[currentQuiz];
+            if(!qd) return;
+            let score = 0;
+            for(let i=0; i<qd.questions.length; i++) {
+                const sel = document.querySelector(`input[name="q${i}"]:checked`);
+                if(sel && parseInt(sel.value)===qd.questions[i].ans) score++;
+                const fbDiv = document.querySelector(`.feedback-${i}`);
+                if(fbDiv){
+                    fbDiv.classList.remove('hidden');
+                    const correctTxt = qd.questions[i].options[qd.questions[i].ans];
+                    if(sel && parseInt(sel.value)===qd.questions[i].ans) { fbDiv.innerHTML='<span class="text-green-700">✓ Correct</span>'; fbDiv.parentElement?.classList.add('quiz-feedback-correct'); }
+                    else { const selectedTxt = sel? qd.questions[i].options[parseInt(sel.value)]:"No answer"; fbDiv.innerHTML=`<span class="text-red-700">✗ Incorrect. Correct: ${correctTxt}. You answered: ${selectedTxt}</span>`; fbDiv.parentElement?.classList.add('quiz-feedback-wrong'); }
+                }
+            }
+            let percent = (score/qd.questions.length)*100;
+            let resultDiv = document.getElementById('quiz-result-container');
+            document.getElementById('quiz-submit-btn').classList.add('hidden');
+            resultDiv.classList.remove('hidden');
+            if(percent>=75){
+                if(currentQuiz==='final_quiz'){ resultDiv.innerHTML=`<div class="text-green-600 text-4xl text-center">🎉 Excellent! Score ${score}/${qd.questions.length} (${percent}%)<br>You mastered IUFD</div><button onclick="closeQuiz()" class="mt-4 bg-iufd text-white px-6 py-2 rounded-xl">Close</button>`; return; }
+                if(quizzes[currentQuiz].next && !unlockedSections.includes(quizzes[currentQuiz].next)) unlockedSections.push(quizzes[currentQuiz].next);
+                if(quizzes[currentQuiz].next === 'mnemonics' && !unlockedSections.includes('final_quiz_sec')) unlockedSections.push('final_quiz_sec');
+                updateSidebarUI();
+                resultDiv.innerHTML=`<div class="text-green-600 text-3xl text-center">✅ Passed! (${score}/${qd.questions.length})</div><button onclick="closeQuiz(); showSection('${quizzes[currentQuiz].next}')" class="mt-4 bg-green-600 text-white px-6 py-2 rounded-xl">Unlock Next Section</button>`;
+            } else { resultDiv.innerHTML=`<div class="text-red-600 text-3xl text-center">❌ Failed: ${score}/${qd.questions.length} (${percent}%)<br>Need 75%</div><button onclick="openQuiz('${currentQuiz}')" class="mt-4 bg-slate-600 text-white px-6 py-2 rounded-xl">Try Again</button>`; }
+        }
+        function toggleRecallMode() { const active = !document.body.classList.contains('recall-mode'); const toggle=document.getElementById('recall-toggle'),knob=document.getElementById('recall-knob'); if(active){ document.body.classList.add('recall-mode'); toggle.classList.add('bg-iufd-dark'); knob.classList.add('translate-x-6'); } else { document.body.classList.remove('recall-mode'); toggle.classList.remove('bg-iufd-dark'); knob.classList.remove('translate-x-6'); } }
+        function toggleMobileMenu() { const s=document.getElementById('sidebar'); if(s.classList.contains('hidden')) s.classList.remove('hidden','flex','absolute','h-full','z-50'); else s.classList.add('hidden'); }
+        document.addEventListener('DOMContentLoaded', () => { updateSidebarUI(); document.querySelectorAll('.reveal-text').forEach(el => el.addEventListener('click', function(){ if(document.body.classList.contains('recall-mode')) this.classList.toggle('revealed'); })); });
+    </script>
+</body>
+</html>
